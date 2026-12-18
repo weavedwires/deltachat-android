@@ -34,6 +34,11 @@
         android:visible="false" />
 
     <item
+        android:title="@string/menu_advanced_mode"
+        android:id="@+id/menu_advanced_mode"
+        android:checkable="true" />
+
+    <item
         android:title="@string/menu_settings"
         android:id="@+id/menu_settings" />
 

@@ -403,6 +403,7 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
   @Override
   public void onResume() {
     super.onResume();
+    applyRelayMode();
     refreshTitle();
     invalidateOptionsMenu();
     DirectShareUtil.triggerRefreshDirectShare(this);
@@ -423,6 +424,8 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
           .setVisible(ShareUtil.isFromWebxdc(this) && ShareUtil.getSharedUris(this).size() == 1);
     } else {
       inflater.inflate(R.menu.text_secure_normal, menu);
+      menu.findItem(R.id.menu_advanced_mode)
+          .setChecked(Prefs.isAdvancedRelayMode(this));
       menu.findItem(R.id.menu_global_map).setVisible(Prefs.isLocationStreamingEnabled(this));
       MenuItem proxyItem = menu.findItem(R.id.menu_proxy_settings);
       if (TextUtils.isEmpty(DcHelper.get(this, CONFIG_PROXY_URL))) {
@@ -492,6 +495,12 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
     } else if (itemId == R.id.menu_settings) {
       startActivity(new Intent(this, ApplicationPreferencesActivity.class));
       return true;
+    } else if (itemId == R.id.menu_advanced_mode) {
+      boolean advanced = !Prefs.isAdvancedRelayMode(this);
+      Prefs.setAdvancedRelayMode(this, advanced);
+      item.setChecked(advanced);
+      applyRelayMode();
+      return true;
     } else if (itemId == R.id.menu_qr) {
       Intent intent =
           new IntentIntegrator(this).setCaptureActivity(QrActivity.class).createScanIntent();
@@ -518,6 +527,14 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
     }
 
     return false;
+  }
+
+  private void applyRelayMode() {
+    boolean advanced = Prefs.isAdvancedRelayMode(this);
+    String expected = advanced ? "0" : "1";
+    if (!expected.equals(DcHelper.get(this, DcHelper.CONFIG_AUTORELAY))) {
+      DcHelper.set(this, DcHelper.CONFIG_AUTORELAY, expected);
+    }
   }
 
   private void handleSaveAttachment() {

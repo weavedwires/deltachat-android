@@ -60,6 +60,9 @@ public class DcHelper {
   public static final String CONFIG_PRIVATE_TAG = "private_tag";
   public static final String CONFIG_STATS_SENDING = "stats_sending";
   public static final String CONFIG_STATS_ID = "stats_id";
+  public static final String CONFIG_PREFERRED_TRANSPORT = "preferred_transport";
+  public static final String CONFIG_CURRENT_TRANSPORT = "current_transport";
+  public static final String CONFIG_AUTORELAY = "autorelay";
 
   public static DcContext getContext(@NonNull Context context) {
     return ApplicationContext.getInstance(context).getDcContext();

@@ -138,6 +138,16 @@ public class Prefs {
     return getBooleanPreference(context, DISABLE_PASSPHRASE_PREF, false);
   }
 
+  private static final String ADVANCED_RELAY_MODE_PREF = "pref_advanced_relay_mode";
+
+  public static void setAdvancedRelayMode(Context context, boolean value) {
+    setBooleanPreference(context, ADVANCED_RELAY_MODE_PREF, value);
+  }
+
+  public static boolean isAdvancedRelayMode(Context context) {
+    return getBooleanPreference(context, ADVANCED_RELAY_MODE_PREF, false);
+  }
+
   public static void setScreenSecurityEnabled(Context context, boolean value) {
     setBooleanPreference(context, SCREEN_SECURITY_PREF, value);
   }

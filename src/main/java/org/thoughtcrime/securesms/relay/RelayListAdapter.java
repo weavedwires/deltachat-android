@@ -16,6 +16,8 @@ import org.thoughtcrime.securesms.R;
 public class RelayListAdapter extends RecyclerView.Adapter<RelayListAdapter.RelayViewHolder> {
 
   private List<EnteredLoginParam> relays = new ArrayList<>();
+  private String mainRelayAddr;
+  private String currentRelayAddr;
   private final OnRelayClickListener listener;
 
   public interface OnRelayClickListener {
@@ -28,8 +30,11 @@ public class RelayListAdapter extends RecyclerView.Adapter<RelayListAdapter.Rela
     this.listener = listener;
   }
 
-  public void setRelays(@Nullable List<EnteredLoginParam> relays) {
+  public void setRelays(
+      @Nullable List<EnteredLoginParam> relays, String mainRelayAddr, String currentRelayAddr) {
     this.relays = relays != null ? relays : new ArrayList<>();
+    this.mainRelayAddr = mainRelayAddr;
+    this.currentRelayAddr = currentRelayAddr;
     notifyDataSetChanged();
   }
 
@@ -44,7 +49,9 @@ public class RelayListAdapter extends RecyclerView.Adapter<RelayListAdapter.Rela
   @Override
   public void onBindViewHolder(@NonNull RelayViewHolder holder, int position) {
     EnteredLoginParam relay = relays.get(position);
-    holder.bind(relay, listener);
+    boolean isMain = relay.addr != null && relay.addr.equals(mainRelayAddr);
+    boolean isCurrent = relay.addr != null && relay.addr.equals(currentRelayAddr);
+    holder.bind(relay, isMain, isCurrent, listener);
   }
 
   @Override
@@ -62,12 +69,19 @@ public class RelayListAdapter extends RecyclerView.Adapter<RelayListAdapter.Rela
       subtitleText = itemView.findViewById(R.id.subtitle);
     }
 
-    public void bind(EnteredLoginParam relay, OnRelayClickListener listener) {
+    public void bind(
+        EnteredLoginParam relay, boolean isMain, boolean isCurrent, OnRelayClickListener listener) {
       Context context = itemView.getContext();
       String[] parts = relay.addr.split("@");
       titleText.setText(parts.length == 2 ? parts[1] : parts[0]);
 
       String subtitle = parts.length == 2 ? parts[0] : "";
+      if (isMain) {
+        subtitle += " · " + context.getString(R.string.relay_main);
+      }
+      if (isCurrent) {
+        subtitle += " · " + context.getString(R.string.relay_current);
+      }
       subtitleText.setText(subtitle);
 
       itemView.setOnClickListener(

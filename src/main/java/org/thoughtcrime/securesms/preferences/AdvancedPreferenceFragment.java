@@ -162,6 +162,10 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
 
     selfReportingCheckbox.setChecked(0 != dcContext.getConfigInt(CONFIG_STATS_SENDING));
     multiDeviceCheckbox.setChecked(0 != dcContext.getConfigInt(CONFIG_BCC_SELF));
+    Preference relayListBtn = this.findPreference("pref_relay_list_button");
+    if (relayListBtn != null) {
+      relayListBtn.setVisible(Prefs.isAdvancedRelayMode(requireContext()));
+    }
   }
 
   protected File copyToCacheDir(Uri uri) throws IOException {

@@ -765,6 +765,9 @@
     <string name="proxy_enabled_hint">You are using a proxy. If you\'re having trouble connecting, try a different proxy.</string>
     <!-- "Relay" refers to the relay servers used; please chose a common term in your language, no need to be literal. If in doubt, stay with "Relay" -->
     <string name="transports">Relays</string>
+    <string name="relay_main">Main</string>
+    <string name="relay_current">In use</string>
+    <string name="menu_advanced_mode">Advanced mode</string>
     <string name="add_transport">Add Relay</string>
     <string name="remove_transport">Remove Relay</string>
     <string name="edit_transport">Edit Relay</string>

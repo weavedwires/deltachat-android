@@ -30,6 +30,7 @@ import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.qr.QrActivity;
 import org.thoughtcrime.securesms.qr.QrCodeHandler;
+import org.thoughtcrime.securesms.util.Prefs;
 import org.thoughtcrime.securesms.util.ScreenLockUtil;
 import org.thoughtcrime.securesms.util.Util;
 import org.thoughtcrime.securesms.util.ViewUtil;
@@ -43,6 +44,7 @@ public class RelayListActivity extends BaseActionBarActivity
   private RelayListAdapter adapter;
   private Rpc rpc;
   private int accId;
+  private String mainRelayAddr;
 
   private ScreenLockUtil.AuthorizedRunner authorizedRunner;
   private ActivityResultLauncher<Intent> qrScannerLauncher;
@@ -133,17 +135,37 @@ public class RelayListActivity extends BaseActionBarActivity
         () -> {
           try {
             List<EnteredLoginParam> relays = rpc.listTransports(accId);
-            Util.runOnMain(() -> adapter.setRelays(relays));
+            String preferred = rpc.getConfig(accId, DcHelper.CONFIG_PREFERRED_TRANSPORT);
+            String current = rpc.getConfig(accId, DcHelper.CONFIG_CURRENT_TRANSPORT);
+            Util.runOnMain(
+                () -> {
+                  mainRelayAddr = preferred;
+                  adapter.setRelays(relays, preferred, current);
+                });
           } catch (RpcException e) {
             Log.e(TAG, "RPC.listTransports() failed", e);
-            Util.runOnMain(() -> adapter.setRelays(null));
+            Util.runOnMain(() -> adapter.setRelays(null, null, null));
           }
         });
   }
 
   @Override
   public void onRelayClick(View view, EnteredLoginParam relay) {
-    onRelayLongClick(view, relay);
+    if (!Prefs.isAdvancedRelayMode(this)) {
+      return;
+    }
+    if (relay.addr == null || relay.addr.equals(mainRelayAddr)) {
+      return;
+    }
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          try {
+            rpc.setConfig(accId, DcHelper.CONFIG_PREFERRED_TRANSPORT, relay.addr);
+          } catch (RpcException e) {
+            Log.e(TAG, "RPC.setConfig() failed", e);
+          }
+          loadRelays();
+        });
   }
 
   @Override
